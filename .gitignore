@@ -10,5 +10,6 @@ wheels/
 .venv
 
 *.pdf
+*.sqlite
 docs/
 models/
