@@ -9,22 +9,25 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog='''
 Examples:
-  python pymupdf4llm_to_md.py input.pdf
-  python pymupdf4llm_to_md.py input.pdf -o output.md
-  python pymupdf4llm_to_md.py input.pdf --output output.md
+  python pymupdf4llm_to_md.py                           # Uses default input and output
+  python pymupdf4llm_to_md.py -i input.pdf              # Specify input only
+  python pymupdf4llm_to_md.py -i input.pdf -o output.md # Specify both input and output
+  python pymupdf4llm_to_md.py --input input.pdf --output output.md
         '''
     )
     
     parser.add_argument(
-        'input_file',
-        help='Path to the input PDF file'
+        '-i', '--input',
+        dest='input_file',
+        help='Path to the input PDF file (default: docs/test1.pdf)',
+        default='docs/test1.pdf'
     )
     
     parser.add_argument(
         '-o', '--output',
         dest='output_file',
         help='Path to the output markdown file (default: same as input with .md extension)',
-        default=None
+        default='docs/test1.md'
     )
     
     args = parser.parse_args()
@@ -43,7 +46,8 @@ Examples:
     else:
         # Generate output filename based on input PDF
         output_filename = os.path.splitext(os.path.basename(pdf_path))[0] + ".md"
-        output_path = os.path.join(os.path.dirname(pdf_path), output_filename)
+        output_dir = os.path.dirname(pdf_path) if os.path.dirname(pdf_path) else '.'
+        output_path = os.path.join(output_dir, output_filename)
     
     print(f"Converting: {pdf_path}")
     
