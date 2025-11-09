@@ -1,4 +1,63 @@
 import pymupdf4llm
+import os
+import argparse
 
-md_text = pymupdf4llm.to_markdown("test.pdf")
-print(md_text)
+def main():
+    # Set up command line argument parser
+    parser = argparse.ArgumentParser(
+        description='Convert PDF to Markdown using pymupdf4llm',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog='''
+Examples:
+  python pymupdf4llm_to_md.py input.pdf
+  python pymupdf4llm_to_md.py input.pdf -o output.md
+  python pymupdf4llm_to_md.py input.pdf --output output.md
+        '''
+    )
+    
+    parser.add_argument(
+        'input_file',
+        help='Path to the input PDF file'
+    )
+    
+    parser.add_argument(
+        '-o', '--output',
+        dest='output_file',
+        help='Path to the output markdown file (default: same as input with .md extension)',
+        default=None
+    )
+    
+    args = parser.parse_args()
+    
+    # Get input file path
+    pdf_path = args.input_file
+    
+    # Check if input file exists
+    if not os.path.exists(pdf_path):
+        print(f"Error: Input file '{pdf_path}' not found.")
+        return 1
+    
+    # Determine output file path
+    if args.output_file:
+        output_path = args.output_file
+    else:
+        # Generate output filename based on input PDF
+        output_filename = os.path.splitext(os.path.basename(pdf_path))[0] + ".md"
+        output_path = os.path.join(os.path.dirname(pdf_path), output_filename)
+    
+    print(f"Converting: {pdf_path}")
+    
+    # Convert PDF to markdown
+    md_text = pymupdf4llm.to_markdown(pdf_path)
+    
+    # Save to markdown file
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(md_text)
+    
+    print(f"✓ Markdown saved to: {output_path}")
+    print(f"✓ File size: {len(md_text)} characters")
+    return 0
+
+if __name__ == "__main__":
+    exit(main())
+
